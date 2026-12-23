@@ -5,7 +5,7 @@
 
 Name:           pptpconfig-python
 Version:        0.8.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        PPTP Client Tunnel Configuration GUI (Python GTK3 port)
 
 BuildArch:      noarch
@@ -114,9 +114,13 @@ fi
 
 %postun
 /usr/bin/update-desktop-database %{_datadir}/applications &>/dev/null || :
-# Remove GRE rule on uninstall
-if /usr/bin/firewall-cmd --permanent --remove-protocol=gre &>/dev/null; then
-    /usr/bin/firewall-cmd --reload &>/dev/null || :
+# Remove GRE rule only when no version of this package is installed.
+# During an upgrade the new version was already installed (step 1), so
+# this package is still reported by rpm and we keep the GRE rule.
+if ! rpm -q pptpconfig-python &>/dev/null; then
+    if /usr/bin/firewall-cmd --permanent --remove-protocol=gre &>/dev/null; then
+        /usr/bin/firewall-cmd --reload &>/dev/null || :
+    fi
 fi
 
 %preun
