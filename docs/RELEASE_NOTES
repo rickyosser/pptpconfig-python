@@ -1,0 +1,89 @@
+PPTPConfig — Python GTK3 Port
+==============================
+
+This ChangeLog documents all work done on the Python GTK3 port of the
+original PHP-GTK PPTPConfig application.
+
+See also docs/ChangeLog-legacy for the original PHP version history (2002–2006).
+
+
+Release 0.1.0
+-------------
+
+- Initial release: Python GTK3 port of PPTPConfig (converting from
+  PHP-GTK 1 to PyGObject/GTK3)
+
+- JSON data format with backward compatibility for PHP-serialized
+  tunnel definitions (auto-migrated on first load)
+
+- Full feature parity with PPTPConfig 20060821:
+  - Tunnel configuration via GTK3 notebook UI (Server, Routing, DNS,
+    Encryption, Miscellaneous tabs)
+  - Start/stop/status of PPTP tunnels with live pppd log capture
+  - Multiple routing modes: Interface Only, Client to LAN, LAN to LAN,
+    All to Tunnel
+  - iptables-based LAN-to-LAN routing helpers
+  - Residual host route cleanup on tunnel stop
+
+- Privilege escalation via consolehelper-gtk (from usermode-gtk)
+  - No setuid binary packaged; relies on system consolehelper
+  - PAM service /etc/pam.d/pptpconfig with GTK password dialog
+
+- Fix: runtime dependency pygobject3 → python3-gobject (Fedora ships
+  the latter)
+
+- Fix: set BuildArch: noarch (pure Python application)
+
+- Fix: removed "gtk+" CSS require line from .ui file (causes assertion
+  failures on newer GTK3)
+
+- Added pptpconfig-modules.conf for nf_conntrack_pptp kernel module
+  auto-loading on PPTP tunnel start
+
+- Added automatic firewall GRE protocol opening in %post via
+  firewall-cmd (requires firewalld package)
+
+
+Release 0.2.0
+-------------
+
+- Added "Force 128-bit Encryption (require-mppe-128)" checkbox to the
+  encryption tab and tunnel configuration dialog
+
+- Restored firewall GRE rule removal in %postun on uninstall (the
+  rule is not kept permanently)
+
+- Removed pptpconfig-firewalld.service and replaced with direct
+  firewall-cmd calls in %post/%postun (simpler, no extra service file)
+
+- Switched privilege escalation from consolehelper/PAM to pkexec/polkit
+  - Removed setuid C wrapper script
+  - Created pptpconfig-wrapper.sh (pkexec invocation of the Python app)
+  - Created pptpconfig.policy (polkit action file for GUI auth prompt)
+  - Wayland-compatible: pkexec works natively on both X11 and Wayland
+
+- Fixed multi-log-window crash: the Close button and title bar X on Log
+  windows now each pass their own tunnel name, instead of relying on a
+  shared global variable (causing the wrong window to be destroyed when
+  multiple tunnels were running)
+
+- Improved tunnel list UX:
+  - Running tunnels are sorted first, then alphabetical within each group
+  - Active (Running) tunnels always appear in search results even when
+    the filter text doesn't match their name, preventing them from
+    "disappearing" mid-session
+
+- Added clear button inside the search field (GtkSearchEntry
+  show_close_icon), connected to icon-press signal for emptying the
+  search box
+
+- Rewrote network cell editing in the "Edit Network Routes" dialog:
+  - Cells are now inline-editable (click to edit)
+  - Edits save in real-time as the user types — no Enter/Tab required
+  - Pending edits are automatically committed when the dialog is closed
+    (via Close button, Cancel, OK, or window X), so nothing is lost
+
+- Fixed cell edit persistence: the old 'edited' signal on
+  CellRendererText never fires in this GTK3 Python binding, so the new
+  approach hooks into 'editing-started' (which does fire) and then
+  listens to 'changed' on the Entry widget for real-time updates.

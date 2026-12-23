@@ -1,0 +1,42 @@
+PPTPConfig — Python GTK3 Port (ChangeLog)
+==========================================
+
+Author: Rickard Osser <ricky@osser.se>
+
+Tue Dec 22 2026
+- Initial port: converted original PHP-GTK PPTPConfig (20060821) to Python
+  with PyGObject/GTK3 (Rickard Osser)
+- Implemented full notebook UI with Server, Routing, DNS, Encryption, Misc
+  tabs (Rickard Osser)
+- JSON data format with auto-migration from PHP-serialized files (Rickard Osser)
+- PPTP tunnel start/stop/status with live pppd log capture (Rickard Osser)
+- Routing modes: Interface Only, Client to LAN, LAN to LAN, All to Tunnel
+  plus iptables helpers and residual host route cleanup (Rickard Osser)
+- Privilege escalation via consolehelper-gtk + PAM with GTK password dialog
+  (Rickard Osser)
+- Fixed runtime dep pygobject3 → python3-gobject for Fedora (Rickard Osser)
+- Fixed BuildArch: noarch for pure Python package (Rickard Osser)
+- Removed "gtk+" CSS require from .ui file (caused assertion on newer GTK3)
+  (Rickard Osser)
+
+Wed Dec 23 2026
+- Added "Force 128-bit Encryption" checkbox (require-mppe-128) to
+  encryption tab and tunnel dialog (Rickard Osser)
+- Restored firewall GRE rule removal in %postun on uninstall (Rickard Osser)
+- Replaced pptpconfig-firewalld.service with direct firewall-cmd in %post/%postun
+  (Rickard Osser)
+- Switched from consolehelper/PAM to pkexec/polkit for privilege escalation:
+  removed setuid C wrapper, created pptpconfig-wrapper.sh and
+  pptpconfig.policy (Rickard Osser)
+- Fixed multi-log-window crash: each LogWindow now tracks its own tunnel name
+  so Close button and X work correctly with multiple tunnels (Rickard Osser)
+- Improved tunnel list UX: running tunnels sorted first, always visible in
+  search results (Rickard Osser)
+- Added clear button to search field via GtkSearchEntry show_close_icon with
+  icon-press handler (Rickard Osser)
+- Rewrote network cell editing in Edit Network Routes dialog:
+  - 'editing-started' signal on CellRendererText provides Entry widget
+  - Hook into 'changed' on the Entry for real-time updates as user types
+  - No Enter/Tab needed; changes persist immediately (Rickard Osser)
+- Fixed dialog close persistence: all close paths (Close, Cancel, OK, window X)
+  now flush pending cell edits to the store before hiding the dialog (Rickard Osser)

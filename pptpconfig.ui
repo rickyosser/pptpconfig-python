@@ -1,0 +1,1295 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  PPTPConfig Python GTK3 Port — GTK Builder widget definitions.
+  Layout matches the original php-gtk/Glade 2 application:
+    - Top: full-width treeview + title
+    - Row below list: horizontal action buttons (Add | Delete)
+    - Next row: horizontal action buttons (Update | Start | Stop)
+    - Bottom: 5-tab notebook (Server/Routing/DNS/Encryption/Misc)
+    - Status bar at very bottom with Quit button
+-->
+<interface>
+
+  <!-- ===== ICON IMAGES ===== -->
+  <object class="GtkImage" id="img_add">
+    <property name="visible">False</property>
+    <property name="icon_name">list-add</property>
+  </object>
+  <object class="GtkImage" id="img_delete">
+    <property name="visible">False</property>
+    <property name="icon_name">list-remove</property>
+  </object>
+  <object class="GtkImage" id="img_update">
+    <property name="visible">False</property>
+    <property name="icon_name">view-refresh</property>
+  </object>
+  <object class="GtkImage" id="img_start">
+    <property name="visible">False</property>
+    <property name="icon_name">media-playback-start</property>
+  </object>
+  <object class="GtkImage" id="img_stop">
+    <property name="visible">False</property>
+    <property name="icon_name">media-playback-stop</property>
+  </object>
+
+  <!-- ===== MAIN WINDOW ===== -->
+  <object class="GtkWindow" id="setup">
+    <property name="visible">True</property>
+    <property name="title">pptpconfig</property>
+    <property name="window_position">center</property>
+    <property name="default_width">850</property>
+    <property name="default_height">620</property>
+    <signal name="delete_event" handler="on_setup_delete_event" swapped="no"/>
+
+    <child>
+      <object class="GtkVBox" id="main_vbox">
+        <property name="visible">True</property>
+        <property name="orientation">vertical</property>
+        <property name="border_width">6</property>
+        <property name="spacing">6</property>
+
+        <!-- ── Top area: full-width tunnel list ──────────────── -->
+        <child>
+          <object class="GtkVBox" id="list_vbox">
+            <property name="visible">True</property>
+            <property name="orientation">vertical</property>
+            <property name="expand">False</property>
+            <property name="spacing">3</property>
+
+            <child>
+              <object class="GtkLabel" id="list_title">
+                <property name="visible">True</property>
+                <property name="label" translatable="yes">PPTP Client Tunnel List</property>
+                <property name="xalign">0</property>
+                <property name="use_markup">True</property>
+              </object>
+              <packing>
+                <property name="expand">False</property>
+              </packing>
+            </child>
+
+            <!-- ── Tunnel search filter ─────────────────────── -->
+            <child>
+              <object class="GtkEntry" id="tunnel_search">
+                <property name="visible">True</property>
+                <property name="can_focus">True</property>
+                <property name="placeholder_text">Filter tunnels…</property>
+                <property name="width_chars">40</property>
+                <property name="secondary-icon-name">edit-clear-symbolic</property>
+                <property name="secondary-icon-activatable">True</property>
+                <property name="secondary-icon-tooltip-text">Clear search</property>
+                <signal name="changed" handler="on_tunnel_search_changed" swapped="no"/>
+                <signal name="icon-press" handler="on_tunnel_search_icon_press" swapped="no"/>
+              </object>
+              <packing>
+                <property name="expand">False</property>
+              </packing>
+            </child>
+
+            <child>
+              <object class="GtkScrolledWindow" id="tunnels_sw">
+                <property name="visible">True</property>
+                <property name="expand">True</property>
+                <property name="hscrollbar_policy">never</property>
+                <child>
+                  <object class="GtkTreeView" id="tunnels">
+                    <property name="visible">True</property>
+                    <property name="expand">True</property>
+                    <property name="headers_visible">True</property>
+                    <signal name="row_activated" handler="on_tunnels_row_activated" swapped="no"/>
+                    <signal name="button_press_event" handler="on_tunnels_button_press_event" swapped="no"/>
+                    <signal name="cursor_changed" handler="on_tunnels_cursor_changed" swapped="no"/>
+                    <child internal-child="selection">
+                      <object class="GtkTreeSelection">
+                        <signal name="changed" handler="on_tunnels_selection_changed" swapped="no"/>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+
+          </object>
+        </child>
+
+                <!-- ── Action button row: fixed-height wrapper, buttons expand to fill width ─── -->
+        <child>
+          <object class="GtkBox" id="action_row_box">
+            <property name="visible">True</property>
+            <property name="orientation">horizontal</property>
+            <property name="spacing">3</property>
+            <property name="halign">fill</property>
+            <property name="valign">start</property>
+
+            <!-- Add -->
+            <child>
+              <object class="GtkButton" id="add">
+                <property name="visible">True</property>
+                <property name="can_focus">True</property>
+                <property name="tooltip_text">Add a new tunnel configuration.</property>
+                <signal name="clicked" handler="on_add_clicked" swapped="no"/>
+              </object>
+              <packing>
+                <property name="expand">True</property>
+                <property name="fill">True</property>
+              </packing>
+            </child>
+
+            <!-- Update -->
+            <child>
+              <object class="GtkButton" id="update">
+                <property name="visible">True</property>
+                <property name="can_focus">True</property>
+                <property name="tooltip_text">Save the selected tunnel (update).</property>
+                <signal name="clicked" handler="on_update_clicked" swapped="no"/>
+              </object>
+              <packing>
+                <property name="expand">True</property>
+                <property name="fill">True</property>
+              </packing>
+            </child>
+
+            <!-- Delete -->
+            <child>
+              <object class="GtkButton" id="delete">
+                <property name="visible">True</property>
+                <property name="can_focus">True</property>
+                <property name="tooltip_text">Delete the selected tunnel.</property>
+                <signal name="clicked" handler="on_delete_clicked" swapped="no"/>
+              </object>
+              <packing>
+                <property name="expand">True</property>
+                <property name="fill">True</property>
+              </packing>
+            </child>
+
+            <!-- Start -->
+            <child>
+              <object class="GtkButton" id="start">
+                <property name="visible">True</property>
+                <property name="can_focus">True</property>
+                <property name="tooltip_text">Start the selected tunnel.</property>
+                <signal name="clicked" handler="on_setup_start_clicked" swapped="no"/>
+              </object>
+              <packing>
+                <property name="expand">True</property>
+                <property name="fill">True</property>
+              </packing>
+            </child>
+
+            <!-- Stop -->
+            <child>
+              <object class="GtkButton" id="stop">
+                <property name="visible">True</property>
+                <property name="can_focus">True</property>
+                <property name="tooltip_text">Stop the selected tunnel.</property>
+                <signal name="clicked" handler="on_setup_stop_clicked" swapped="no"/>
+              </object>
+              <packing>
+                <property name="expand">True</property>
+                <property name="fill">True</property>
+              </packing>
+            </child>
+
+          </object>
+          <packing>
+            <property name="expand">False</property>
+          </packing>
+        </child>
+        <!-- ── Bottom: 5-tab notebook (details) ──────────────── -->
+        <child>
+          <object class="GtkNotebook" id="config_notebook">
+            <property name="visible">True</property>
+            <!-- ===== Tab 1: Server ===== -->
+            <child>
+              <object class="GtkBox" id="page_server">
+                <property name="visible">True</property>
+                <property name="orientation">vertical</property>
+                <property name="border_width">6</property>
+                <property name="spacing">6</property>
+                <property name="expand">False</property>
+
+                <child>
+                  <object class="GtkTable" id="connection_table">
+                    <property name="visible">True</property>
+                    <property name="n_rows">6</property>
+                    <property name="n_columns">3</property>
+                    <property name="column_spacing">6</property>
+                    <property name="row_spacing">4</property>
+
+                    <!-- Name -->
+                    <child><object class="GtkLabel"><property name="visible">True</property><property name="label" translatable="yes">Name:</property><property name="xalign">1</property></object><packing><property name="left_attach">0</property><property name="right_attach">1</property><property name="top_attach">0</property><property name="bottom_attach">1</property></packing></child>
+                    <child><object class="GtkEntry" id="name"><property name="visible">True</property><property name="can_focus">True</property></object><packing><property name="left_attach">1</property><property name="right_attach">2</property><property name="top_attach">0</property><property name="bottom_attach">1</property></packing></child>
+                    <child><object class="GtkLabel"><property name="visible">True</property><property name="label" translatable="yes">Your local name for the tunnel</property></object><packing><property name="left_attach">2</property><property name="right_attach">3</property><property name="top_attach">0</property><property name="bottom_attach">1</property></packing></child>
+
+                    <!-- Server -->
+                    <child><object class="GtkLabel"><property name="visible">True</property><property name="label" translatable="yes">Server:</property><property name="xalign">1</property></object><packing><property name="left_attach">0</property><property name="right_attach">1</property><property name="top_attach">1</property><property name="bottom_attach">2</property></packing></child>
+                    <child><object class="GtkEntry" id="server"><property name="visible">True</property><property name="can_focus">True</property></object><packing><property name="left_attach">1</property><property name="right_attach">2</property><property name="top_attach">1</property><property name="bottom_attach">2</property></packing></child>
+                    <child><object class="GtkLabel"><property name="visible">True</property><property name="label" translatable="yes">Host name or IP address of PPTP server</property></object><packing><property name="left_attach">2</property><property name="right_attach">3</property><property name="top_attach">1</property><property name="bottom_attach">2</property></packing></child>
+
+                    <!-- Domain -->
+                    <child><object class="GtkLabel"><property name="visible">True</property><property name="label" translatable="yes">Domain:</property><property name="xalign">1</property></object><packing><property name="left_attach">0</property><property name="right_attach">1</property><property name="top_attach">2</property><property name="bottom_attach">3</property></packing></child>
+                    <child><object class="GtkEntry" id="domain"><property name="visible">True</property><property name="can_focus">True</property></object><packing><property name="left_attach">1</property><property name="right_attach">2</property><property name="top_attach">2</property><property name="bottom_attach">3</property></packing></child>
+                    <child><object class="GtkLabel"><property name="visible">True</property><property name="label" translatable="yes">Authentication domain name, optional</property></object><packing><property name="left_attach">2</property><property name="right_attach">3</property><property name="top_attach">2</property><property name="bottom_attach">3</property></packing></child>
+
+                    <!-- Username -->
+                    <child><object class="GtkLabel"><property name="visible">True</property><property name="label" translatable="yes">Username:</property><property name="xalign">1</property></object><packing><property name="left_attach">0</property><property name="right_attach">1</property><property name="top_attach">3</property><property name="bottom_attach">4</property></packing></child>
+                    <child><object class="GtkEntry" id="username"><property name="visible">True</property><property name="can_focus">True</property></object><packing><property name="left_attach">1</property><property name="right_attach">2</property><property name="top_attach">3</property><property name="bottom_attach">4</property></packing></child>
+
+                    <!-- Password -->
+                    <child><object class="GtkLabel"><property name="visible">True</property><property name="label" translatable="yes">Password:</property><property name="xalign">1</property></object><packing><property name="left_attach">0</property><property name="right_attach">1</property><property name="top_attach">4</property><property name="bottom_attach">5</property></packing></child>
+                    <child><object class="GtkEntry" id="password"><property name="visible">True</property><property name="can_focus">True</property><property name="visibility">False</property></object><packing><property name="left_attach">1</property><property name="right_attach">2</property><property name="top_attach">4</property><property name="bottom_attach">5</property></packing></child>
+
+                  </object>
+                </child>
+              </object>
+            </child>
+
+            <!-- ===== Tab 2: Routing ===== -->
+            <child>
+              <object class="GtkBox" id="page_routing">
+                <property name="visible">True</property>
+                <property name="orientation">vertical</property>
+                <property name="border_width">6</property>
+                <property name="spacing">6</property>
+                <property name="expand">False</property>
+
+                <!-- Left side: routing style + Edit button -->
+                <child>
+                  <object class="GtkHBox" id="routing_hbox">
+                    <property name="visible">True</property>
+                    <property name="expand">False</property>
+                    <property name="spacing">6</property>
+
+                    <!-- Routing Style (left column) -->
+                    <child>
+                      <object class="GtkVBox" id="routing_style_vbox">
+                        <property name="visible">True</property>
+                        <property name="orientation">vertical</property>
+                        <property name="spacing">3</property>
+
+                        <child>
+                          <object class="GtkFrame">
+                            <property name="visible">True</property>
+                            <property name="label_xalign">0</property>
+                            <property name="label" translatable="yes">Routing Style</property>
+                            <child>
+                              <object class="GtkVBox">
+                                <property name="visible">True</property>
+                                <property name="orientation">vertical</property>
+                                <property name="border_width">6</property>
+                                <property name="spacing">3</property>
+
+                                <!-- Interface Only -->
+                                <child>
+                                  <object class="GtkRadioButton" id="routing_interface_only">
+                                    <property name="visible">True</property>
+                                    <property name="can_focus">True</property>
+                                    <property name="label" translatable="yes">Interface Only</property>
+                                    <property name="use_underline">True</property>
+                                  </object>
+                                </child>
+
+                                <!-- Client to LAN -->
+                                <child>
+                                  <object class="GtkRadioButton" id="routing_client_to_lan">
+                                    <property name="visible">True</property>
+                                    <property name="can_focus">True</property>
+                                    <property name="label" translatable="yes">Client to LAN</property>
+                                    <property name="use_underline">True</property>
+                                    <property name="group">routing_interface_only</property>
+                                  </object>
+                                </child>
+
+                                <!-- LAN to LAN -->
+                                <child>
+                                  <object class="GtkRadioButton" id="routing_lan_to_lan">
+                                    <property name="visible">True</property>
+                                    <property name="can_focus">True</property>
+                                    <property name="label" translatable="yes">LAN to LAN</property>
+                                    <property name="use_underline">True</property>
+                                    <property name="group">routing_interface_only</property>
+                                  </object>
+                                </child>
+
+                                <!-- All to Tunnel -->
+                                <child>
+                                  <object class="GtkRadioButton" id="routing_all_to_tunnel">
+                                    <property name="visible">True</property>
+                                    <property name="can_focus">True</property>
+                                    <property name="label" translatable="yes">All to Tunnel</property>
+                                    <property name="use_underline">True</property>
+                                    <property name="group">routing_interface_only</property>
+                                  </object>
+                                </child>
+
+                              </object>
+                            </child>
+                          </object>
+                        </child>
+
+                      </object>
+                    </child>
+
+                    <!-- Edit Network Routes button -->
+                    <child>
+                      <object class="GtkButton" id="routing_edit_routes">
+                        <property name="visible">True</property>
+                        <property name="can_focus">True</property>
+                        <property name="height_request">30</property>
+                        <property name="halign">center</property>
+                        <property name="valign">center</property>
+                        <property name="label" translatable="yes">Edit Network Routes...</property>
+                      </object>
+                      <packing>
+                        <property name="expand">False</property>
+                        <property name="fill">False</property>
+                      </packing>
+                    </child>
+
+                  </object>
+                </child>
+              </object>
+            </child>
+
+            <!-- ===== Tab 3: DNS ===== -->
+            <child>
+              <object class="GtkBox" id="page_dns">
+                <property name="visible">True</property>
+                <property name="orientation">vertical</property>
+                <property name="border_width">6</property>
+                <property name="spacing">6</property>
+                <property name="expand">False</property>
+
+                <child>
+                  <object class="GtkCheckButton" id="dns_automatic">
+                    <property name="visible">True</property>
+                    <property name="can_focus">True</property>
+                    <property name="label" translatable="yes">Automatic</property>
+                    <property name="use_underline">True</property>
+                  </object>
+                </child>
+
+                <child>
+                  <object class="GtkTable" id="dns_table">
+                    <property name="visible">True</property>
+                    <property name="n_rows">2</property>
+                    <property name="n_columns">3</property>
+                    <property name="column_spacing">6</property>
+                    <property name="row_spacing">4</property>
+
+                    <!-- Servers -->
+                    <child><object class="GtkLabel"><property name="visible">True</property><property name="label" translatable="yes">Servers:</property><property name="xalign">1</property></object><packing><property name="left_attach">0</property><property name="right_attach">1</property><property name="top_attach">0</property><property name="bottom_attach">1</property></packing></child>
+                    <child><object class="GtkEntry" id="dns_servers"><property name="visible">True</property><property name="can_focus">True</property></object><packing><property name="left_attach">1</property><property name="right_attach">2</property><property name="top_attach">0</property><property name="bottom_attach">1</property></packing></child>
+                    <child><object class="GtkLabel"><property name="visible">True</property><property name="label" translatable="yes">IP addresses of name servers</property></object><packing><property name="left_attach">2</property><property name="right_attach">3</property><property name="top_attach">0</property><property name="bottom_attach">1</property></packing></child>
+
+                    <!-- Options -->
+                    <child><object class="GtkLabel"><property name="visible">True</property><property name="label" translatable="yes">Options:</property><property name="xalign">1</property></object><packing><property name="left_attach">0</property><property name="right_attach">1</property><property name="top_attach">1</property><property name="bottom_attach">2</property></packing></child>
+                    <child><object class="GtkEntry" id="dns_options"><property name="visible">True</property><property name="can_focus">True</property></object><packing><property name="left_attach">1</property><property name="right_attach">2</property><property name="top_attach">1</property><property name="bottom_attach">2</property></packing></child>
+                    <child><object class="GtkLabel"><property name="visible">True</property><property name="label" translatable="yes">See 'man resolv.conf'</property></object><packing><property name="left_attach">2</property><property name="right_attach">3</property><property name="top_attach">1</property><property name="bottom_attach">2</property></packing></child>
+
+                  </object>
+                </child>
+
+              </object>
+            </child>
+
+            <!-- ===== Tab 4: Encryption ===== -->
+            <child>
+              <object class="GtkBox" id="page_encryption">
+                <property name="visible">True</property>
+                <property name="orientation">vertical</property>
+                <property name="border_width">6</property>
+                <property name="spacing">3</property>
+                <property name="expand">False</property>
+
+                <child>
+                  <object class="GtkCheckButton" id="mppe_required">
+                    <property name="visible">True</property>
+                    <property name="can_focus">True</property>
+                    <property name="label" translatable="yes">Require Microsoft Point-to-Point Encryption (MPPE) [require-mppe]</property>
+                    <property name="use_underline">True</property>
+                  </object>
+                </child>
+
+                <child>
+                  <object class="GtkCheckButton" id="mppe_128_required">
+                    <property name="visible">True</property>
+                    <property name="can_focus">True</property>
+                    <property name="label" translatable="yes">Force 128-bit Encryption [require-mppe-128]</property>
+                    <property name="use_underline">True</property>
+                  </object>
+                </child>
+
+                <child>
+                  <object class="GtkCheckButton" id="mppe_40">
+                    <property name="visible">True</property>
+                    <property name="can_focus">True</property>
+                    <property name="label" translatable="yes">Refuse 40-bit Encryption [nomppe-40]</property>
+                    <property name="use_underline">True</property>
+                  </object>
+                </child>
+
+                <child>
+                  <object class="GtkCheckButton" id="mppe_128">
+                    <property name="visible">True</property>
+                    <property name="can_focus">True</property>
+                    <property name="label" translatable="yes">Refuse 128-bit Encryption [nomppe-128]</property>
+                    <property name="use_underline">True</property>
+                  </object>
+                </child>
+
+                <child>
+                  <object class="GtkCheckButton" id="mppe_stateful">
+                    <property name="visible">True</property>
+                    <property name="can_focus">True</property>
+                    <property name="label" translatable="yes">Refuse Stateless Encryption [mppe-stateful]</property>
+                    <property name="use_underline">True</property>
+                  </object>
+                </child>
+
+                <child>
+                  <object class="GtkCheckButton" id="mppe_refuse_eap">
+                    <property name="visible">True</property>
+                    <property name="can_focus">True</property>
+                    <property name="label" translatable="yes">Refuse to Authenticate with EAP [refuse-eap]</property>
+                    <property name="use_underline">True</property>
+                  </object>
+                </child>
+
+              </object>
+            </child>
+
+            <!-- ===== Tab 5: Miscellaneous ===== -->
+            <child>
+              <object class="GtkBox" id="page_misc">
+                <property name="visible">True</property>
+                <property name="orientation">vertical</property>
+                <property name="border_width">6</property>
+                <property name="spacing">3</property>
+                <property name="expand">False</property>
+
+                <child>
+                  <object class="GtkCheckButton" id="autostart">
+                    <property name="visible">True</property>
+                    <property name="can_focus">True</property>
+                    <property name="label" translatable="yes">Start tunnel when this program starts</property>
+                    <property name="use_underline">True</property>
+                  </object>
+                </child>
+
+                <child>
+                  <object class="GtkCheckButton" id="persist">
+                    <property name="visible">True</property>
+                    <property name="can_focus">True</property>
+                    <property name="label" translatable="yes">Reconnect if disconnected [persist]</property>
+                    <property name="use_underline">True</property>
+                  </object>
+                </child>
+
+                <child>
+                  <object class="GtkCheckButton" id="debug">
+                    <property name="visible">True</property>
+                    <property name="can_focus">True</property>
+                    <property name="label" translatable="yes">Enable connection debugging facilities [debug]</property>
+                    <property name="use_underline">True</property>
+                  </object>
+                </child>
+
+                <child>
+                  <object class="GtkTable" id="misc_table">
+                    <property name="visible">True</property>
+                    <property name="n_rows">2</property>
+                    <property name="n_columns">3</property>
+                    <property name="column_spacing">6</property>
+                    <property name="row_spacing">4</property>
+
+                    <!-- pppd Options -->
+                    <child><object class="GtkLabel"><property name="visible">True</property><property name="label" translatable="yes">Options:</property><property name="xalign">1</property></object><packing><property name="left_attach">0</property><property name="right_attach">1</property><property name="top_attach">0</property><property name="bottom_attach">1</property></packing></child>
+                    <child><object class="GtkEntry" id="pppd_options"><property name="visible">True</property><property name="can_focus">True</property></object><packing><property name="left_attach">1</property><property name="right_attach">2</property><property name="top_attach">0</property><property name="bottom_attach">1</property></packing></child>
+                    <child><object class="GtkLabel"><property name="visible">True</property><property name="label" translatable="yes">Options for pppd, see 'man pppd'</property></object><packing><property name="left_attach">2</property><property name="right_attach">3</property><property name="top_attach">0</property><property name="bottom_attach">1</property></packing></child>
+
+                    <!-- pptp Options -->
+                    <child><object class="GtkLabel"><property name="visible">True</property><property name="label" translatable="yes">Options:</property><property name="xalign">1</property></object><packing><property name="left_attach">0</property><property name="right_attach">1</property><property name="top_attach">1</property><property name="bottom_attach">2</property></packing></child>
+                    <child><object class="GtkEntry" id="pptp_options"><property name="visible">True</property><property name="can_focus">True</property></object><packing><property name="left_attach">1</property><property name="right_attach">2</property><property name="top_attach">1</property><property name="bottom_attach">2</property></packing></child>
+                    <child><object class="GtkLabel"><property name="visible">True</property><property name="label" translatable="yes">Options for pptp, see 'man pptp'</property></object><packing><property name="left_attach">2</property><property name="right_attach">3</property><property name="top_attach">1</property><property name="bottom_attach">2</property></packing></child>
+
+                  </object>
+                </child>
+
+              </object>
+            </child>
+
+          </object>
+          <packing>
+            <property name="expand">False</property>
+          </packing>
+        </child>
+
+        <!-- ── Status bar at very bottom ─────────────────────── -->
+        <child>
+          <object class="GtkBox" id="status_box">
+            <property name="visible">True</property>
+            <property name="orientation">horizontal</property>
+            <property name="spacing">3</property>
+            <property name="height_request">30</property>
+
+            <child>
+              <object class="GtkHBox" id="status_hbox">
+                <property name="visible">True</property>
+                <property name="spacing">3</property>
+
+                <child>
+                  <object class="GtkLabel" id="status_label">
+                    <property name="visible">True</property>
+                    <property name="label" translatable="yes">Welcome to pptpconfig</property>
+                    <property name="xalign">0</property>
+                  </object>
+                </child>
+
+                <child>
+                  <object class="GtkLabel">
+                    <property name="visible">True</property>
+                    <property name="hexpand">True</property>
+                  </object>
+                </child>
+
+                <child>
+                  <object class="GtkButton" id="quit">
+                    <property name="visible">True</property>
+                    <property name="can_focus">True</property>
+                    <property name="tooltip_text">Quit pptpconfig.</property>
+                    <signal name="clicked" handler="on_quit_clicked" swapped="no"/>
+                    <child>
+                      <object class="GtkBox">
+                        <property name="visible">True</property>
+                        <property name="orientation">horizontal</property>
+                        <property name="spacing">3</property>
+                        <child>
+                          <object class="GtkImage">
+                            <property name="visible">True</property>
+                            <property name="icon_name">system-shutdown-symbolic</property>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkLabel">
+                            <property name="visible">True</property>
+                            <property name="label" translatable="yes">Quit</property>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                  </object>
+                  <packing>
+                    <property name="expand">False</property>
+                    <property name="fill">False</property>
+                  </packing>
+                </child>
+
+              </object>
+            </child>
+
+          </object>
+          <packing>
+            <property name="expand">False</property>
+          </packing>
+        </child>
+
+      </object>
+    </child>
+  </object>
+
+  <!-- ===== TUNNEL SETUP / EDIT DIALOG ===== -->
+  <object class="GtkDialog" id="tunnelsetup">
+    <property name="visible">False</property>
+    <property name="title">PPTP Tunnel Setup</property>
+    <property name="window_position">center</property>
+    <property name="modal">True</property>
+    <property name="resizable">False</property>
+    <property name="default_width">600</property>
+    <property name="default_height">550</property>
+    <signal name="delete_event" handler="on_tunnelsetup_delete_event" swapped="no"/>
+
+    <child internal-child="vbox">
+      <object class="GtkBox" id="dialog_vbox">
+        <property name="visible">True</property>
+        <property name="orientation">vertical</property>
+        <property name="border_width">6</property>
+        <property name="spacing">6</property>
+
+        <child internal-child="action_area">
+          <object class="GtkButtonBox" id="dialog_action_area">
+            <property name="visible">True</property>
+            <property name="layout_style">end</property>
+          </object>
+        </child>
+
+        <!-- Config notebook -->
+        <child>
+          <object class="GtkNotebook" id="setup_notebook">
+            <property name="visible">True</property>
+            <property name="expand">True</property>
+
+            <!-- Page 1: Connection -->
+            <child>
+              <object class="GtkBox" id="page_connection">
+                <property name="visible">True</property>
+                <property name="orientation">vertical</property>
+                <property name="border_width">6</property>
+                <property name="spacing">6</property>
+
+                <child>
+                  <object class="GtkTable" id="setup_connection_table">
+                    <property name="visible">True</property>
+                    <property name="n_rows">6</property>
+                    <property name="n_columns">2</property>
+                    <property name="column_spacing">6</property>
+                    <property name="row_spacing">6</property>
+
+                    <!-- Name -->
+                    <child><object class="GtkLabel"><property name="visible">True</property><property name="label" translatable="yes">Name:</property><property name="xalign">1</property></object><packing><property name="left_attach">0</property><property name="right_attach">1</property><property name="top_attach">0</property><property name="bottom_attach">1</property></packing></child>
+                    <child><object class="GtkEntry" id="dlg_name"><property name="visible">True</property><property name="can_focus">True</property><property name="max_length">256></property></object><packing><property name="left_attach">1</property><property name="right_attach">2</property><property name="top_attach">0</property><property name="bottom_attach">1</property></packing></child>
+
+                    <!-- Server -->
+                    <child><object class="GtkLabel"><property name="visible">True</property><property name="label" translatable="yes">Server:</property><property name="xalign">1</property></object><packing><property name="left_attach">0</property><property name="right_attach">1</property><property name="top_attach">1</property><property name="bottom_attach">2</property></packing></child>
+                    <child><object class="GtkEntry" id="dlg_server"><property name="visible">True</property><property name="can_focus">True</property></object><packing><property name="left_attach">1</property><property name="right_attach">2</property><property name="top_attach">1</property><property name="bottom_attach">2</property></packing></child>
+
+                    <!-- Dial-up Number -->
+                    <child><object class="GtkLabel"><property name="visible">True</property><property name="label" translatable="yes">Dial-up Number:</property><property name="xalign">1</property></object><packing><property name="left_attach">0</property><property name="right_attach">1</property><property name="top_attach">2</property><property name="bottom_attach">3</property></packing></child>
+                    <child><object class="GtkEntry" id="dlg_dialupnumber"><property name="visible">True</property><property name="can_focus">True</property></object><packing><property name="left_attach">1</property><property name="right_attach">2</property><property name="top_attach">2</property><property name="bottom_attach">3</property></packing></child>
+
+                    <!-- Domain -->
+                    <child><object class="GtkLabel"><property name="visible">True</property><property name="label" translatable="yes">Domain:</property><property name="xalign">1</property></object><packing><property name="left_attach">0</property><property name="right_attach">1</property><property name="top_attach">3</property><property name="bottom_attach">4</property></packing></child>
+                    <child><object class="GtkEntry" id="dlg_domain"><property name="visible">True</property><property name="can_focus">True</property></object><packing><property name="left_attach">1</property><property name="right_attach">2</property><property name="top_attach">3</property><property name="bottom_attach">4</property></packing></child>
+
+                    <!-- Username -->
+                    <child><object class="GtkLabel"><property name="visible">True</property><property name="label" translatable="yes">Username:</property><property name="xalign">1</property></object><packing><property name="left_attach">0</property><property name="right_attach">1</property><property name="top_attach">4</property><property name="bottom_attach">5</property></packing></child>
+                    <child><object class="GtkEntry" id="dlg_username"><property name="visible">True</property><property name="can_focus">True</property></object><packing><property name="left_attach">1</property><property name="right_attach">2</property><property name="top_attach">4</property><property name="bottom_attach">5</property></packing></child>
+
+                    <!-- Password -->
+                    <child><object class="GtkLabel"><property name="visible">True</property><property name="label" translatable="yes">Password:</property><property name="xalign">1</property></object><packing><property name="left_attach">0</property><property name="right_attach">1</property><property name="top_attach">5</property><property name="bottom_attach">6</property></packing></child>
+                    <child><object class="GtkEntry" id="dlg_password"><property name="visible">True</property><property name="can_focus">True</property><property name="visibility">False</property></object><packing><property name="left_attach">1</property><property name="right_attach">2</property><property name="top_attach">5</property><property name="bottom_attach">6</property></packing></child>
+
+                  </object>
+                </child>
+
+              </object>
+            </child>
+
+            <!-- Page 2: Security -->
+            <child>
+              <object class="GtkFrame" id="security_frame">
+                <property name="visible">True</property>
+                <property name="label_xalign">0</property>
+                <property name="border_width">6</property>
+
+                <child>
+                  <object class="GtkVBox" id="security_vbox">
+                    <property name="visible">True</property>
+                    <property name="orientation">vertical</property>
+                    <property name="border_width">6</property>
+                    <property name="spacing">3</property>
+
+                    <!-- MPPE Encryption header -->
+                    <child>
+                      <object class="GtkLabel">
+                        <property name="visible">True</property>
+                        <property name="label" translatable="yes">MPPE Encryption</property>
+                        <property name="xalign">0</property>
+                      </object>
+                    </child>
+
+                    <!-- mppe-required -->
+                    <child>
+                      <object class="GtkCheckButton" id="dlg_mppe_required">
+                        <property name="visible">True</property>
+                        <property name="can_focus">True</property>
+                        <property name="label" translatable="yes">_Required MPPE 128-bit encryption</property>
+                        <property name="use_underline">True</property>
+                      </object>
+                    </child>
+
+                    <!-- mppe-128-required -->
+                    <child>
+                      <object class="GtkCheckButton" id="dlg_mppe_128_required">
+                        <property name="visible">True</property>
+                        <property name="can_focus">True</property>
+                        <property name="label" translatable="yes">Force 128-bit Encryption [require-mppe-128]</property>
+                        <property name="use_underline">True</property>
+                      </object>
+                    </child>
+
+                    <!-- mppe_stateless -->
+                    <child>
+                      <object class="GtkCheckButton" id="dlg_mppe_stateless">
+                        <property name="visible">True</property>
+                        <property name="can_focus">True</property>
+                        <property name="label" translatable="yes">Stateless _MPPE</property>
+                        <property name="use_underline">True</property>
+                      </object>
+                    </child>
+
+                  </object>
+                </child>
+
+              </object>
+            </child>
+
+            <!-- Page 3: Routing (in dialog) -->
+            <child>
+              <object class="GtkVBox" id="routing_vbox">
+                <property name="visible">True</property>
+                <property name="orientation">vertical</property>
+                <property name="border_width">6</property>
+                <property name="spacing">6</property>
+
+                <!-- Routing mode -->
+                <child>
+                  <object class="GtkFrame">
+                    <property name="visible">True</property>
+                    <property name="label_xalign">0</property>
+                    <property name="label" translatable="yes">Routing mode</property>
+                    <child>
+                      <object class="GtkVBox">
+                        <property name="visible">True</property>
+                        <property name="orientation">vertical</property>
+                        <property name="border_width">6</property>
+                        <property name="spacing">3</property>
+
+                        <!-- allnet radio group -->
+                        <child>
+                          <object class="GtkRadioButton" id="dlg_routing_allnet">
+                            <property name="visible">True</property>
+                            <property name="can_focus">True</property>
+                            <property name="label" translatable="yes">Send _all traffic through tunnel (allnet)</property>
+                            <property name="use_underline">True</property>
+                          </object>
+                        </child>
+
+                        <!-- selective routing radio group -->
+                        <child>
+                          <object class="GtkRadioButton" id="dlg_routing_selective">
+                            <property name="visible">True</property>
+                            <property name="can_focus">True</property>
+                            <property name="label" translatable="yes">Send only _specified networks through tunnel</property>
+                            <property name="use_underline">True</property>
+                            <property name="group">dlg_routing_allnet</property>
+                          </object>
+                        </child>
+
+                        <!-- off radio group -->
+                        <child>
+                          <object class="GtkRadioButton" id="dlg_routing_off">
+                            <property name="visible">True</property>
+                            <property name="can_focus">True</property>
+                            <property name="label" translatable="yes">_No routing changes</property>
+                            <property name="use_underline">True</property>
+                            <property name="group">dlg_routing_allnet</property>
+                          </object>
+                        </child>
+
+                      </object>
+                    </child>
+                  </object>
+                </child>
+
+                <!-- Edit Network Routes button -->
+                <child>
+                  <object class="GtkButton" id="dlg_routing_edit_routes">
+                    <property name="visible">True</property>
+                    <property name="can_focus">True</property>
+                    <property name="label" translatable="yes">Edit Network Routes...</property>
+                  </object>
+                </child>
+
+              </object>
+            </child>
+
+          </object>
+        </child>
+
+      </object>
+    </child>
+  </object>
+
+  <!-- ===== LOG WINDOW ===== -->
+  <object class="GtkWindow" id="log_window">
+    <property name="visible">False</property>
+    <property name="title">PPTPConfig</property>
+    <property name="window_position">center</property>
+    <property name="default_width">800</property>
+    <property name="default_height">600</property>
+
+    <signal name="delete_event" handler="on_log_window_delete_event" swapped="no"/>
+
+    <child>
+      <object class="GtkVBox" id="log_vbox">
+        <property name="visible">True</property>
+        <property name="orientation">vertical</property>
+
+        <!-- Middle: log text view with scrollbar -->
+        <child>
+          <object class="GtkScrolledWindow" id="log_scrolled_window">
+            <property name="visible">True</property>
+            <property name="expand">True</property>
+            <property name="hscrollbar_policy">automatic</property>
+            <property name="vscrollbar_policy">automatic</property>
+
+            <child>
+              <object class="GtkTextView" id="log_view">
+                <property name="visible">True</property>
+                <property name="editable">False</property>
+                <property name="wrap_mode">char</property>
+              </object>
+            </child>
+          </object>
+        </child>
+
+        <!-- Bottom status bar: stats + action buttons -->
+        <child>
+          <object class="GtkVBox" id="log_status_vbox">
+            <property name="visible">True</property>
+            <property name="orientation">vertical</property>
+            <property name="border_width">3</property>
+            <property name="spacing">3</property>
+
+            <!-- Network statistics -->
+            <child>
+              <object class="GtkFrame" id="log_stats_frame">
+                <property name="visible">True</property>
+                <property name="label_xalign">0</property>
+
+                <child type="label">
+                  <object class="GtkLabel">
+                    <property name="visible">True</property>
+                    <property name="label" translatable="yes">Network Statistics</property>
+                  </object>
+                </child>
+
+                <child>
+                  <object class="GtkTable" id="log_stats_table">
+                    <property name="visible">True</property>
+                    <property name="n_rows">2</property>
+                    <property name="n_columns">4</property>
+                    <property name="row_spacing">2</property>
+                    <property name="column_spacing">3</property>
+
+                    <!-- Row 1: bytes -->
+                    <child>
+                      <object class="GtkLabel" id="log_bytes_in_label">
+                        <property name="visible">True</property>
+                        <property name="label" translatable="yes">bytes in:</property>
+                        <property name="xalign">0</property>
+                      </object>
+                      <packing>
+                        <property name="left_attach">0</property>
+                        <property name="right_attach">1</property>
+                        <property name="top_attach">0</property>
+                        <property name="bottom_attach">1</property>
+                      </packing>
+                    </child>
+
+                    <child>
+                      <object class="GtkEntry" id="log_bytes_in_value">
+                        <property name="visible">True</property>
+                        <property name="editable">False</property>
+                        <property name="xalign">1</property>
+                      </object>
+                      <packing>
+                        <property name="left_attach">1</property>
+                        <property name="right_attach">2</property>
+                        <property name="top_attach">0</property>
+                        <property name="bottom_attach">1</property>
+                      </packing>
+                    </child>
+
+                    <child>
+                      <object class="GtkLabel" id="log_bytes_out_label">
+                        <property name="visible">True</property>
+                        <property name="label" translatable="yes">bytes out:</property>
+                        <property name="xalign">0</property>
+                      </object>
+                      <packing>
+                        <property name="left_attach">2</property>
+                        <property name="right_attach">3</property>
+                        <property name="top_attach">0</property>
+                        <property name="bottom_attach">1</property>
+                      </packing>
+                    </child>
+
+                    <child>
+                      <object class="GtkEntry" id="log_bytes_out_value">
+                        <property name="visible">True</property>
+                        <property name="editable">False</property>
+                        <property name="xalign">1</property>
+                      </object>
+                      <packing>
+                        <property name="left_attach">3</property>
+                        <property name="right_attach">4</property>
+                        <property name="top_attach">0</property>
+                        <property name="bottom_attach">1</property>
+                      </packing>
+                    </child>
+
+                    <!-- Row 2: packets -->
+                    <child>
+                      <object class="GtkLabel" id="log_packets_in_label">
+                        <property name="visible">True</property>
+                        <property name="label" translatable="yes">packets in:</property>
+                        <property name="xalign">0</property>
+                      </object>
+                      <packing>
+                        <property name="left_attach">0</property>
+                        <property name="right_attach">1</property>
+                        <property name="top_attach">1</property>
+                        <property name="bottom_attach">2</property>
+                      </packing>
+                    </child>
+
+                    <child>
+                      <object class="GtkEntry" id="log_packets_in_value">
+                        <property name="visible">True</property>
+                        <property name="editable">False</property>
+                        <property name="xalign">1</property>
+                      </object>
+                      <packing>
+                        <property name="left_attach">1</property>
+                        <property name="right_attach">2</property>
+                        <property name="top_attach">1</property>
+                        <property name="bottom_attach">2</property>
+                      </packing>
+                    </child>
+
+                    <child>
+                      <object class="GtkLabel" id="log_packets_out_label">
+                        <property name="visible">True</property>
+                        <property name="label" translatable="yes">packets out:</property>
+                        <property name="xalign">0</property>
+                      </object>
+                      <packing>
+                        <property name="left_attach">2</property>
+                        <property name="right_attach">3</property>
+                        <property name="top_attach">1</property>
+                        <property name="bottom_attach">2</property>
+                      </packing>
+                    </child>
+
+                    <child>
+                      <object class="GtkEntry" id="log_packets_out_value">
+                        <property name="visible">True</property>
+                        <property name="editable">False</property>
+                        <property name="xalign">1</property>
+                      </object>
+                      <packing>
+                        <property name="left_attach">3</property>
+                        <property name="right_attach">4</property>
+                        <property name="top_attach">1</property>
+                        <property name="bottom_attach">2</property>
+                      </packing>
+                    </child>
+
+                  </object>
+                </child>
+
+              </object>
+            </child>
+
+            <!-- Action buttons -->
+            <child>
+              <object class="GtkHBox" id="log_action_hbox">
+                <property name="visible">True</property>
+                <property name="spacing">3</property>
+                <property name="homogeneous">True</property>
+
+                <child>
+                  <object class="GtkButton" id="log_start">
+                    <property name="visible">True</property>
+                    <property name="can_focus">True</property>
+                    <property name="label" translatable="yes">Start</property>
+                    <signal name="clicked" handler="on_log_start_clicked" swapped="no"/>
+                  </object>
+                </child>
+
+                <child>
+                  <object class="GtkButton" id="log_ping">
+                    <property name="visible">True</property>
+                    <property name="can_focus">True</property>
+                    <property name="label" translatable="yes">Ping</property>
+                    <signal name="clicked" handler="on_log_ping_clicked" swapped="no"/>
+                  </object>
+                </child>
+
+                <child>
+                  <object class="GtkButton" id="log_stop">
+                    <property name="visible">True</property>
+                    <property name="can_focus">True</property>
+                    <property name="label" translatable="yes">Stop</property>
+                    <signal name="clicked" handler="on_log_stop_clicked" swapped="no"/>
+                  </object>
+                </child>
+
+                <child>
+                  <object class="GtkButton" id="log_close">
+                    <property name="visible">True</property>
+                    <property name="can_focus">True</property>
+                    <property name="label" translatable="yes">Close</property>
+                    <signal name="clicked" handler="on_log_close_clicked" swapped="no"/>
+                  </object>
+                </child>
+
+              </object>
+            </child>
+
+          </object>
+        </child>
+
+      </object>
+    </child>
+
+  </object>
+
+  <!-- ===== DEBUG WINDOW ===== -->
+  <object class="GtkWindow" id="debug_window">
+    <property name="visible">False</property>
+    <property name="title">PPTPConfig — Debug Information</property>
+    <property name="window_position">center</property>
+    <property name="default_width">640</property>
+    <property name="default_height">480</property>
+    <signal name="delete_event" handler="on_debug_window_delete_event" swapped="no"/>
+
+    <child>
+      <object class="GtkVBox">
+        <property name="visible">True</property>
+        <property name="orientation">vertical</property>
+
+        <child>
+          <object class="GtkScrolledWindow">
+            <property name="visible">True</property>
+            <property name="expand">True</property>
+
+            <child>
+              <object class="GtkTextView" id="debug_view">
+                <property name="visible">True</property>
+                <property name="expand">True</property>
+                <property name="editable">False</property>
+                <property name="wrap_mode">char</property>
+              </object>
+            </child>
+
+          </object>
+        </child>
+
+      </object>
+    </child>
+
+  </object>
+
+  <!-- ===== PASSWORD PROMPT DIALOG ===== -->
+  <object class="GtkDialog" id="password_dialog">
+    <property name="visible">False</property>
+    <property name="title">Password Required</property>
+    <property name="window_position">center</property>
+    <property name="modal">True</property>
+    <property name="resizable">False</property>
+
+    <child internal-child="vbox">
+      <object class="GtkBox" id="password_dialog_vbox">
+        <property name="visible">True</property>
+        <property name="orientation">vertical</property>
+        <property name="border_width">6</property>
+        <property name="spacing">6</property>
+
+        <child>
+          <object class="GtkEntry" id="password_entry">
+            <property name="visible">True</property>
+            <property name="can_focus">True</property>
+            <property name="visibility">False</property>
+          </object>
+        </child>
+
+        <child internal-child="action_area">
+          <object class="GtkButtonBox" id="password_dialog_action_area">
+            <property name="visible">True</property>
+            <property name="layout_style">end</property>
+          </object>
+        </child>
+
+      </object>
+    </child>
+
+  </object>
+
+  <!-- ===== NETWORK EDIT DIALOG ===== -->
+  <object class="GtkDialog" id="network_dialog">
+    <property name="visible">False</property>
+    <property name="title">Edit Network Routes</property>
+    <property name="window_position">center</property>
+    <property name="modal">True</property>
+    <property name="resizable">False</property>
+
+    <child internal-child="vbox">
+      <object class="GtkBox" id="dlg_network_vbox">
+        <property name="visible">True</property>
+        <property name="orientation">vertical</property>
+        <property name="border_width">6</property>
+        <property name="spacing">6</property>
+
+        <!-- Label -->
+        <child>
+          <object class="GtkLabel">
+            <property name="visible">True</property>
+            <property name="label" translatable="yes">Network Routes To Be Added Via Tunnel</property>
+            <property name="justify">center</property>
+            <property name="wrap">False</property>
+          </object>
+        </child>
+
+        <!-- New network entry (table) -->
+        <child>
+          <object class="GtkTable" id="dlg_network_table">
+            <property name="visible">True</property>
+            <property name="n_rows">2</property>
+            <property name="n_columns">2</property>
+            <property name="row_spacing">3</property>
+            <property name="column_spacing">3</property>
+
+            <!-- Network label -->
+            <child>
+              <object class="GtkLabel">
+                <property name="visible">True</property>
+                <property name="label" translatable="yes">_Network:</property>
+                <property name="use_underline">True</property>
+                <property name="xalign">1</property>
+                <property name="yalign">0.5</property>
+              </object>
+              <packing>
+                <property name="left_attach">0</property>
+                <property name="right_attach">1</property>
+                <property name="top_attach">0</property>
+                <property name="bottom_attach">1</property>
+              </packing>
+            </child>
+
+            <!-- Network entry -->
+            <child>
+              <object class="GtkEntry" id="dlg_network_network">
+                <property name="visible">True</property>
+                <property name="can_focus">True</property>
+                <property name="placeholder_text">10.0.0.0/8</property>
+              </object>
+              <packing>
+                <property name="left_attach">1</property>
+                <property name="right_attach">2</property>
+                <property name="top_attach">0</property>
+                <property name="bottom_attach">1</property>
+              </packing>
+            </child>
+
+            <!-- Name label -->
+            <child>
+              <object class="GtkLabel">
+                <property name="visible">True</property>
+                <property name="label" translatable="yes">_Name:</property>
+                <property name="use_underline">True</property>
+                <property name="xalign">1</property>
+                <property name="yalign">0.5</property>
+              </object>
+              <packing>
+                <property name="left_attach">0</property>
+                <property name="right_attach">1</property>
+                <property name="top_attach">1</property>
+                <property name="bottom_attach">2</property>
+              </packing>
+            </child>
+
+            <!-- Name entry -->
+            <child>
+              <object class="GtkEntry" id="dlg_network_name">
+                <property name="visible">True</property>
+                <property name="can_focus">True</property>
+                <property name="placeholder_text">Optional description</property>
+              </object>
+              <packing>
+                <property name="left_attach">1</property>
+                <property name="right_attach">2</property>
+                <property name="top_attach">1</property>
+                <property name="bottom_attach">2</property>
+              </packing>
+            </child>
+
+          </object>
+        </child>
+
+        <!-- Add / Delete buttons -->
+        <child>
+          <object class="GtkHBox" id="dlg_network_buttons_hbox">
+            <property name="visible">True</property>
+            <property name="spacing">3</property>
+
+            <child>
+              <object class="GtkButton" id="dlg_network_add">
+                <property name="visible">True</property>
+                <property name="can_focus">True</property>
+                <property name="label" translatable="yes">Add</property>
+              </object>
+              <packing>
+                <property name="expand">False</property>
+                <property name="fill">False</property>
+              </packing>
+            </child>
+
+            <child>
+              <object class="GtkButton" id="dlg_network_delete">
+                <property name="visible">True</property>
+                <property name="can_focus">True</property>
+                <property name="label" translatable="yes">Delete</property>
+              </object>
+              <packing>
+                <property name="expand">False</property>
+                <property name="fill">False</property>
+              </packing>
+            </child>
+
+          </object>
+        </child>
+
+        <!-- Existing networks list -->
+        <child>
+          <object class="GtkScrolledWindow" id="dlg_network_scrolled">
+            <property name="visible">True</property>
+            <property name="expand">True</property>
+            <property name="min_content_height">120</property>
+
+            <child>
+              <object class="GtkTreeView" id="dlg_network_view">
+                <property name="visible">True</property>
+                <property name="expand">True</property>
+                <property name="headers_visible">True</property>
+              </object>
+            </child>
+
+          </object>
+        </child>
+
+        <child internal-child="action_area">
+          <object class="GtkButtonBox" id="dlg_network_action_area">
+            <property name="visible">True</property>
+            <property name="layout_style">end</property>
+
+            <child>
+              <object class="GtkButton" id="dlg_network_close">
+                <property name="visible">True</property>
+                <property name="can_focus">True</property>
+                <property name="label" translatable="yes">Close</property>
+              </object>
+            </child>
+
+          </object>
+        </child>
+
+      </object>
+    </child>
+
+  </object>
+
+</interface>

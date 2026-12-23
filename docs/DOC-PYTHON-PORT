@@ -1,0 +1,263 @@
+PPTPConfig Python Port — Documentation
+=======================================
+
+Table of Contents
+-----------------
+1. Overview
+2. Why a Python Port?
+3. Architecture
+4. Dependencies
+5. Project Structure
+6. Features
+7. Usage
+8. Configuration Files
+9. Data Storage Format
+10. Security Considerations
+11. Development Notes
+
+
+1. Overview
+-----------
+pptpconfig is a graphical user interface for configuring and managing PPTP
+(Point-to-Point Tunneling Protocol) client tunnels on Linux. This document
+covers the Python GTK3 port of the original PHP-GTK application by James
+Cameron and contributors.
+
+Original project: http://quozl.netrek.org/pptp/pptpconfig/
+
+This Python port preserves all functionality of the original while modernising
+the stack: PHP-GTK 1 (defunct since ~2004) is replaced with PyGObject / GTK3,
+PHP-serialize tunnel data is replaced with JSON (with backward compatibility),
+and the monolithic script is restructured for maintainability.
+
+
+2. Why a Python Port?
+---------------------
+PHP-GTK 1 has been unmaintained and unavailable from package repositories since
+approximately 2004. Modern Linux distributions cannot provide the runtime to run
+the original application. The Python port reuses the same design and feature set
+while targeting a stack that exists on current GNOME/Linux systems:
+
+  - GTK3 via PyGObject (the standard GNOME binding)
+  - Python 3 (pre-installed on all major Linux distributions)
+  - JSON data format (standard, human-readable, no PHP interpreter required)
+
+
+3. Architecture
+---------------
+The application is structured as a single Python script (pptpconfig.py) that
+uses the GTK Builder system (.ui file for widget descriptions).
+
+File layout:
+  pptpconfig.py     Main application script
+  pptpconfig.ui     GTK Builder widget descriptions (migrated from Glade XML)
+  pixmaps/          Application icons (xpm format, copied from original)
+
+Key design patterns:
+  - Async I/O via GLib.io_add_watch() for reading pppd log output without
+    blocking the main GTK event loop (replaces PHP's gtk::input_add())
+  - Atomic file writes via tmpfile rename for tunnel configuration data, with
+    fcntl-based locking to prevent concurrent access
+  - Backward-compatible data reader that handles both PHP-serialized and JSON
+    tunnel files
+  - CLI interface for scripted start/stop/status operations
+  - Root privilege requirement enforced at startup
+
+
+4. Dependencies
+---------------
+Required runtime:
+  Python 3.6+             Python interpreter
+  PyGObject (gi)          GTK3 bindings for Python
+  GTK3                    Graphical toolkit (~= 3.24)
+  pppd                    PPP daemon, >= 2.4.2 (for MPPE support)
+  pptp                    PPTP client utility, >= 1.2.0
+  iproute                 ip command for routing management
+
+Optional runtime:
+  resolvconf              Used if installed for DNS management
+  pppd-mppe / mppe modules Kernel MPPE kernel modules for encryption
+
+Optional build-time:
+  rpm-build               For building RPM packages
+  desktop-file-utils      For installing .desktop files
+
+Installation of Python dependencies on RPM-based systems:
+  dnf install python3-gobject gtk3 iproute ppp pptp
+
+Installation of Python dependencies on Debian/Ubuntu:
+  apt install python3-gi gir1.2-gtk-3.0 iproute2 ppp pptp-linux
+
+
+5. Project Structure
+--------------------
+python/
+  pptpconfig.py           Main application (executable)
+  pptpconfig.ui           GTK Builder widget descriptions
+  pixmaps/                Icon files
+    add.xpm
+    delete.xpm
+    ping.xpm
+    start.xpm
+    stop.xpm
+    update.xpm
+
+Files installed to:
+  /usr/bin/pptpconfig       Main script (symlink from sbindir)
+  /usr/sbin/pptpconfig      Main entry point (runs as root)
+  /usr/share/pixmaps/       Icons for desktop integration
+  /usr/share/applications/  Desktop file for application menu
+
+
+6. Features
+-----------
+The Python port preserves the full feature set of the original:
+
+  Tunnel CRUD
+    - Create, read, update, and delete PPTP tunnel configurations
+    - Per-tunnel settings: name, server, dial-up number, domain,
+      username, password, encryption options, routing mode
+
+  Process Management
+    - Start and stop tunnel connections via pppd/pptp
+    - PID file management in /var/run/pppd/
+    - Automatic detection of running tunnels
+
+  Live Log Output
+    - Real-time pppd log display in a dedicated window
+    - Syntax highlighting for common messages (connect, disconnect, errors)
+    - Save log to file
+
+  Routing Configuration
+    - All-to-tunnel routing (all traffic through tunnel)
+    - Selective routing (specific networks through tunnel)
+    - Route restoration on tunnel stop via undo command tracking
+
+  DNS Configuration
+    - Automatic modification of /etc/resolv.conf on connect/disconnect
+    - Support for resolvconf if installed
+
+  Secrets Files
+    - Automatic management of /etc/ppp/chap-secrets and pap-secrets
+
+  CLI Interface
+    - pptpconfig [tunnel {start|stop|status}] for scripted operation
+
+  Popup Menu
+    - Right-click context menu on tunnel list (start/stop)
+
+  Debug Mode
+    - Comprehensive system diagnostics in debug log output
+
+
+7. Usage
+--------
+GUI mode (interactive):
+
+  # Run as root (required for system configuration changes)
+  sudo pptpconfig
+
+  Or via consolehelper/PAM if configured:
+
+  pptpconfig
+
+CLI mode (scripted, non-interactive):
+
+  # Start a tunnel
+  sudo pptpconfig mytunnel start
+
+  # Stop a tunnel
+  sudo pptpconfig mytunnel stop
+
+  # Check tunnel status (exit code: 0=running, 1=stopped)
+  sudo pptpconfig mytunnel status
+
+The GUI can be used with or without CLI arguments. If CLI arguments are
+provided, the GUI is not launched and the specified action is performed
+directly.
+
+
+8. Configuration Files
+----------------------
+/etc/pptpconfig/tunnels          Tunnel definitions (JSON format)
+/etc/pptpconfig/lock             Lock file for concurrent access control
+/etc/ppp/peers/pptpconfig-*      pppd peer configuration files
+/var/run/pppd/pptpconfig-*.pid   PID files for running tunnels
+
+
+9. Data Storage Format
+----------------------
+Tunnel configuration is stored in JSON format:
+
+  {
+    "tunnels": {
+      "mytunnel": {
+        "name": "My VPN",
+        "server": "vpn.example.com",
+        "username": "user",
+        "password": "secret",
+        "domain": "",
+        "encryption": "mppe-128",
+        "routing": "all-to-tunnel",
+        "startmode": 0,
+        "autostart": false,
+        "resolvconf": true
+      }
+    }
+  }
+
+Backward Compatibility:
+  The application automatically reads old PHP-serialized .tunnels files from
+  the legacy pptp-php-gtk package and converts them to JSON on first use.
+
+Atomic Writes:
+  Configuration files are written atomically (write to temp file, rename) to
+  prevent corruption. Concurrent access is prevented via fcntl(2) locking.
+
+
+10. Security Considerations
+---------------------------
+  - The application requires root privileges to modify system network
+    configuration, manage PPP files, and control routing tables.
+
+  - Tunnel passwords are stored in /etc/ppp/chap-secrets or pap-secrets
+    in plain text (same as the original application).
+
+  - Passwords can be entered via a dialog prompt instead of being stored
+    in configuration files (use the password field appropriately).
+
+  - MPPE encryption should be enabled for sensitive traffic.
+
+
+11. Development Notes
+---------------------
+Widget Migration:
+  - GtkCTree (PHP-GTK 1) -> GtkTreeView (GTK3 via Builder)
+  - GtkVF VBox/HBox layout preserved from Glade XML structure
+  - All signal handlers mapped to Python callback methods
+
+Async Pipeline:
+  - PHP-GTK used gtk::input_add() for async pipe reading
+  - Python uses GLib.io_add_watch() for file descriptor monitoring
+  - Log output is processed in the main GTK thread via idle callbacks
+
+Threading:
+  - All UI updates occur on the main GTK thread
+  - Commands are spawned asynchronously to prevent GUI freezing
+
+Code Style:
+  - Single file architecture (pptpconfig.py) mirrors the original's simplicity
+  - Functions are organised by feature area (tunnel, routing, resolv, UI)
+
+
+License
+-------
+Copyright (C) 2002-2006 James Cameron <quozl@us.netrek.org>
+Python GTK3 port: Copyright (C) 2026 Rickard Osser <ricky@osser.se>
+
+This program is free software; you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation; either version 2 of the License, or
+(at your option) any later version.
+
+See COPYING file for full license text.

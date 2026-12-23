@@ -1,0 +1,185 @@
+Upgrading from PPTPConfig PHP-GTK to Python GTK3
+==================================================
+
+Table of Contents
+-----------------
+1. Summary
+2. Prerequisites
+3. Migration Steps
+4. Data Conversion
+5. Configuration Differences
+6. Uninstalling the Old Version
+7. Troubleshooting
+
+
+1. Summary
+----------
+This document describes how to upgrade from the legacy PHP-GTK based PPTPConfig
+application to the modern Python GTK3 port. The upgrade preserves your existing
+tunnel configurations and all settings, with minimal manual steps required.
+
+This is not a breaking change: the Python port installs to the same locations
+and provides an identical CLI interface, so scripts and PAM/consolehelper
+configurations continue to work.
+
+
+2. Prerequisites
+----------------
+Before beginning the upgrade, ensure the Python runtime and GTK3 dependencies
+are installed:
+
+RPM-based systems (Fedora, RHEL, CentOS):
+
+  dnf install python3-gobject gtk3 iproute ppp pptp
+
+Debian/Ubuntu-based systems:
+
+  apt install python3-gi gir1.2-gtk-3.0 iproute2 ppp pptp-linux
+
+Verify PyGObject is available:
+
+  python3 -c "import gi; gi.require_version('Gtk', '3.0'); from gi.repository import Gtk; print('GTK3 OK')"
+
+
+3. Migration Steps
+------------------
+
+Step 1: Back up your current configuration
+
+  sudo cp -a /etc/pptpconfig /etc/pptpconfig.bak.$(date +%Y%m%d)
+  sudo cp -a /etc/ppp/chap-secrets /etc/ppp/chap-secrets.bak.$(date +%Y%m%d)
+  sudo cp -a /etc/ppp/pap-secrets /etc/ppp/pap-secrets.bak.$(date +%Y%m%d)
+
+Step 2: Install the Python port
+
+  Build from source:
+    cd python/
+    sudo make install PREFIX=/usr
+
+  Or install from RPM:
+    dnf install pptpconfig-python-*.rpm
+
+Step 3: First-run conversion
+
+  Run the application once as root. On first launch, the Python port will
+  automatically detect and convert the legacy PHP-serialized tunnels file:
+
+    sudo pptpconfig
+
+  The conversion happens transparently. You should see your existing tunnels
+  appear in the GUI with their original settings preserved.
+
+Step 4: Verify migration
+
+  Check that the tunnels file was converted to JSON:
+    cat /etc/pptpconfig/tunnels | python3 -m json.tool
+
+  Verify CLI still works:
+    sudo pptpconfig --version
+    sudo pptpconfig your-tunnel-name status
+
+Step 5: Test existing tunnels
+
+  Open the GUI and verify each tunnel's configuration:
+    - Tunnel name, server, username should match original values
+    - Encryption settings should be preserved
+    - Routing mode should be preserved
+    - DNS/resolvconf options should be preserved
+
+  Test starting a tunnel:
+    - Select a tunnel and click Start
+    - Check the log window for successful connection
+    - Verify network routing (ip route show)
+
+
+4. Data Conversion
+------------------
+The Python port uses JSON instead of PHP's serialize() format for tunnel
+configuration data. The conversion process:
+
+  1. On first run, the Python port checks for a PHP-serialized tunnels file
+  2. If found, it reads and converts the data to JSON format
+  3. The old file is preserved as tunnels.old (backup)
+  4. A new JSON-format tunnels file is written atomically
+
+The conversion preserves all fields:
+  - name, server, dialupnumber, domain, username, password
+  - mppe-required, mppe-stateless, mppe-128, mppe-40, mppe-refuse-mschap
+  - mppe-refuse-chap, mppe-refuse-eap, allnet, defaultroute, usepeerdns
+  - routing mode (all-to-tunnel, selective, off)
+  - network list for selective routing
+  - autostart flag
+  - startmode
+
+If the conversion fails or you need to restore from backup:
+
+  sudo cp /etc/pptpconfig.bak.YYYYMMDD/tunnels /etc/pptpconfig/tunnels
+
+
+5. Configuration Differences
+----------------------------
+There are minor differences from the original application:
+
+  Item                  | PHP-GTK (original)    | Python GTK3 (this port)
+  ----------------------|-----------------------|-------------------------------
+  Executable            | pptpconfig.php        | pptpconfig
+  Shebang               | #!/usr/bin/php-pcntl   | #!/usr/bin/env python3
+  Data format           | PHP serialize()       | JSON
+  UI definition         | pptpconfig.xml        | pptpconfig.ui (GtkBuilder)
+  Icons location        | /usr/lib/pptpconfig/  | /usr/share/pixmaps/
+  Runtime dependency    | PHP-GTK 1 (defunct)   | PyGObject/GTK3
+  Install path for UI   | /usr/lib/pptpconfig/  | /usr/share/pptpconfig-ui/
+  PAM name              | pptpconfig            | pptpconfig (unchanged)
+  Desktop file          | PPTP-pptpconfig       | PPTP-pptpconfig-python
+
+
+6. Uninstalling the Old Version
+-------------------------------
+Once you have confirmed the Python port works correctly:
+
+  1. Remove the PHP-GTK version packages:
+
+     RPM:
+       dnf remove pptpconfig
+
+     Debian/Ubuntu:
+       apt remove pptpconfig
+
+  2. The Python port preserves its own data files, so your tunnels
+     configuration remains intact (no need to reconfigure).
+
+  3. Optionally remove the backup PHP files:
+
+     sudo rm -rf /etc/pptpconfig.bak.*   (review first!)
+
+
+7. Troubleshooting
+------------------
+
+Problem: Application fails to start with "ImportError: No module named gi"
+  Solution: Install the PyGObject package for your distribution.
+
+Problem: Tunnels not appearing in GUI after upgrade
+  Solution: Check /etc/pptpconfig/tunnels exists and contains valid JSON:
+    cat /etc/pptpconfig/tunnels | python3 -m json.tool
+
+Problem: "Permission denied" errors
+  Solution: Run with sudo, or check PAM/consolehelper configuration.
+
+Problem: Routing does not work after upgrade
+  Solution: Verify iproute2 is installed (ip command must be available).
+
+Problem: DNS changes are not applied
+  Solution: Check that /etc/resolv.conf is writable, or install resolvconf.
+
+Problem: Conversion of old tunnels file fails
+  Solution: Manual conversion from backup:
+    python3 -c "import json, os; old='/etc/pptpconfig.bak.*/tunnels'; ..."
+    Or reconfigure tunnels manually in the GUI.
+
+Problem: GTK3 window does not appear (headless server)
+  Solution: The application requires a display. Use CLI mode instead:
+    sudo pptpconfig mytunnel start
+
+For issues not covered here, see DOC-PYTHON-PORT for technical details
+or contact the maintainers.

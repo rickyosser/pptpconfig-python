@@ -1,0 +1,38 @@
+PPTPConfig Python GTK3 Port
+============================
+
+This directory contains the Python GTK3 port of PPTPConfig — a graphical
+user interface for configuring and managing PPTP (Point-to-Point Tunneling
+Protocol) client tunnels on Linux.
+
+The original application was written in PHP with PHP-GTK 1 by James Cameron
+and contributors. This port replaces the defunct PHP-GTK runtime with modern
+PyGObject / GTK3 while preserving all functionality.
+
+Quick Start
+-----------
+
+  # Run interactively (requires root)
+  sudo python3 pptpconfig.py
+
+  # CLI mode: start a tunnel
+  sudo python3 pptpconfig.py mytunnel start
+
+  # CLI mode: stop a tunnel
+  sudo python3 pptpconfig.py mytunnel stop
+
+  # CLI mode: check tunnel status
+  sudo python3 pptpconfig.py mytunnel status
+
+Documentation
+-------------
+
+See the following documentation files:
+
+  DOC-PYTHON-PORT    Technical documentation on the port
+  DOC-UPGRADING      Upgrade guide from PHP-GTK version
+
+License
+-------
+
+GNU General Public License version 2 or later. See COPYING for full text.

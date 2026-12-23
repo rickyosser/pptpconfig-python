@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=PPTP Client (Python)
+GenericName=PPTP VPN Manager
+Comment=Configure and start PPTP tunnels (VPN) - Python GTK3 port
+Keywords=PPTP;VPN;network;tunnel;pppd;
+Categories=Application;Settings;Network;
+Type=Application
+Exec=pptpconfig
+Icon=network-vpn
+StartupNotify=true
+Terminal=false
