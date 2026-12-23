@@ -35,4 +35,10 @@ See the following documentation files:
 License
 -------
 
-GNU General Public License version 2 or later. See COPYING for full text.
+GNU General Public License version 2 or later. See docs/LICENSE for full text.
+
+
+About the authors
+-----------------
+Behind the keyboard and project-manager: Rickard Osser <ricky@osser.se>
+Writing the code: opencode (Qwen3.6-35B-A3B (8-bit)) on Exo M4 Pro Cluster
