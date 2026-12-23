@@ -14,7 +14,7 @@
 #   make package       # Build both tar.gz and RPM
 
 PYTHON        = python3
-VERSION       = 0.2.0
+VERSION       = 0.8.0
 PACKAGE       = pptpconfig-python
 
 sbindir       = /usr/bin
@@ -68,12 +68,14 @@ dist: distclean
 	$(CP) $(PIXMAPDIR)/*.xpm              $(PACKAGE)-$(VERSION)/pixmaps/
 	$(CP) pptpconfig-wrapper.sh           $(PACKAGE)-$(VERSION)/
 	$(CP) pptpconfig.policy               $(PACKAGE)-$(VERSION)/
-	$(CP) DOC-PYTHON-PORT                 $(PACKAGE)-$(VERSION)/
-	$(CP) DOC-UPGRADING                   $(PACKAGE)-$(VERSION)/
-	$(CP) ../COPYING                      $(PACKAGE)-$(VERSION)/
-	$(CP) ../ChangeLog                    $(PACKAGE)-$(VERSION)/
-	$(CP) ../AUTHORS                      $(PACKAGE)-$(VERSION)/
-	$(CP) ../README                       $(PACKAGE)-$(VERSION)/
+	$(CP) docs/DOC-PYTHON-PORT           $(PACKAGE)-$(VERSION)/
+	$(CP) docs/DOC-UPGRADING             $(PACKAGE)-$(VERSION)/
+	$(CP) README                         $(PACKAGE)-$(VERSION)/
+	$(CP) docs/ChangeLog                 $(PACKAGE)-$(VERSION)/
+	$(CP) docs/ChangeLog-legacy          $(PACKAGE)-$(VERSION)/
+	$(CP) docs/AUTHORS                   $(PACKAGE)-$(VERSION)/
+	$(CP) docs/LICENSE                   $(PACKAGE)-$(VERSION)/
+	$(CP) docs/RELEASE_NOTES             $(PACKAGE)-$(VERSION)/
 	$(MKDIR) dist
 	$(TAR) czf dist/$(PACKAGE)-$(VERSION).tar.gz $(PACKAGE)-$(VERSION)
 	$(RM) -r $(PACKAGE)-$(VERSION)
@@ -116,7 +118,7 @@ rpm: dist
 	$(CP) pptpconfig-wrapper.sh           /tmp/$(PACKAGE)-rpm-build/SOURCES/
 	$(CP) pptpconfig.policy               /tmp/$(PACKAGE)-rpm-build/SOURCES/
 	$(CP) pptpconfig-modules.conf         /tmp/$(PACKAGE)-rpm-build/SOURCES/
-	$(CP) ../COPYING                      /tmp/$(PACKAGE)-rpm-build/SOURCES/
+	$(CP) docs/LICENSE                    /tmp/$(PACKAGE)-rpm-build/SOURCES/
 	sed \
 		-e 's/@VERSION@/$(VERSION)/g' \
 		-e 's/@PACKAGE@/$(PACKAGE)/g' \

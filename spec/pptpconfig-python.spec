@@ -126,7 +126,7 @@ if [ -f /etc/modules-load.d/pptpconfig.conf ]; then
 fi
 
 %files
-%doc README DOC-PYTHON-PORT DOC-UPGRADING AUTHORS ChangeLog ChangeLog-legacy docs/LICENSE RELEASE_NOTES
+%doc README DOC-PYTHON-PORT DOC-UPGRADING AUTHORS ChangeLog ChangeLog-legacy LICENSE RELEASE_NOTES
 %{_bindir}/pptpconfig
 %{_libexecdir}/pptpconfig.py
 %{_datadir}/%{name}-ui/pptpconfig.ui
