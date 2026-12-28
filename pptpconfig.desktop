@@ -6,6 +6,6 @@ Keywords=PPTP;VPN;network;tunnel;pppd;
 Categories=Application;Settings;Network;
 Type=Application
 Exec=pptpconfig
-Icon=network-vpn
+Icon=pptpconfig
 StartupNotify=true
 Terminal=false

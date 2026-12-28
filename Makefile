@@ -14,7 +14,8 @@
 #   make package       # Build both tar.gz and RPM
 
 PYTHON        = python3
-VERSION       = 0.8.0
+VERSION       = 0.9.0
+RELEASE       = 1
 PACKAGE       = pptpconfig-python
 
 sbindir       = /usr/bin
@@ -65,7 +66,7 @@ dist: distclean
 	$(CP) $(PYSCRIPT)                     $(PACKAGE)-$(VERSION)/
 	$(CP) $(UIFILE)                       $(PACKAGE)-$(VERSION)/
 	$(MKDIR) $(PACKAGE)-$(VERSION)/pixmaps
-	$(CP) $(PIXMAPDIR)/*.xpm              $(PACKAGE)-$(VERSION)/pixmaps/
+	$(CP) $(PIXMAPDIR)/*.xpm $(PIXMAPDIR)/*.png           $(PACKAGE)-$(VERSION)/pixmaps/
 	$(CP) pptpconfig-wrapper.sh           $(PACKAGE)-$(VERSION)/
 	$(CP) pptpconfig.policy               $(PACKAGE)-$(VERSION)/
 	$(CP) docs/DOC-PYTHON-PORT           $(PACKAGE)-$(VERSION)/
@@ -113,7 +114,7 @@ RPM_SOURCES   = /usr/src/rpm/SOURCES
 rpm: dist
 	$(MKDIR) -p /tmp/$(PACKAGE)-rpm-build/SPECS /tmp/$(PACKAGE)-rpm-build/SOURCES
 	$(CP) dist/$(PACKAGE)-$(VERSION).tar.gz /tmp/$(PACKAGE)-rpm-build/SOURCES/
-	$(CP) $(PIXMAPDIR)/*.xpm              /tmp/$(PACKAGE)-rpm-build/SOURCES/
+	$(CP) $(PIXMAPDIR)/*.xpm $(PIXMAPDIR)/*.png     /tmp/$(PACKAGE)-rpm-build/SOURCES/
 	$(CP) pptpconfig.desktop              /tmp/$(PACKAGE)-rpm-build/SOURCES/
 	$(CP) pptpconfig-wrapper.sh           /tmp/$(PACKAGE)-rpm-build/SOURCES/
 	$(CP) pptpconfig.policy               /tmp/$(PACKAGE)-rpm-build/SOURCES/
@@ -121,6 +122,7 @@ rpm: dist
 	$(CP) docs/LICENSE                    /tmp/$(PACKAGE)-rpm-build/SOURCES/
 	sed \
 		-e 's/@VERSION@/$(VERSION)/g' \
+		-e 's/@RELEASE@/$(RELEASE)/g' \
 		-e 's/@PACKAGE@/$(PACKAGE)/g' \
 		-e 's|@RPMBUILD@|$(RPMBUILD)|g' \
 		spec/pptpconfig-python.spec > /tmp/$(PACKAGE)-rpm-build/SPECS/$(PACKAGE).spec

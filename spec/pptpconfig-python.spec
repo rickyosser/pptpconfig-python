@@ -4,8 +4,8 @@
 # or via:    make rpm (from the python/ directory)
 
 Name:           pptpconfig-python
-Version:        0.8.0
-Release:        2%{?dist}
+Version:        @VERSION@
+Release:        @RELEASE@%{?dist}
 Summary:        PPTP Client Tunnel Configuration GUI (Python GTK3 port)
 
 BuildArch:      noarch
@@ -88,7 +88,7 @@ install -m 0755 pptpconfig.py %{buildroot}%{_libexecdir}/pptpconfig.py
 install -m 0644 pptpconfig.ui %{buildroot}%{_datadir}/%{name}-ui/
 
 # Install pixmaps (icons for the GTK app)
-install -m 0644 pixmaps/*.xpm %{buildroot}%{_datadir}/pixmaps/
+install -m 0644 pixmaps/*.xpm pixmaps/*.png %{buildroot}%{_datadir}/pixmaps/
 
 # Install desktop entry
 desktop-file-install \
@@ -140,6 +140,7 @@ fi
 %{_datadir}/pixmaps/add.xpm
 %{_datadir}/pixmaps/delete.xpm
 %{_datadir}/pixmaps/ping.xpm
+%{_datadir}/pixmaps/pptpconfig.png
 %{_datadir}/pixmaps/start.xpm
 %{_datadir}/pixmaps/stop.xpm
 %{_datadir}/pixmaps/update.xpm
