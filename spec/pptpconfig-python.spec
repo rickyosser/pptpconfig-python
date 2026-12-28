@@ -35,12 +35,18 @@ Requires:       firewalld
 # ── Build dependencies ─────────────────────────────────────
 BuildRequires:  desktop-file-utils
 
-# ── Deprecate / replace old PHP-based pptpconfig and PHP-GTK deps ─
-# php4-pcntl-gtk is obsolete: our package provides the same functionality
-# without requiring it. dnf will auto-remove it during install.
-Obsoletes:      php4-pcntl-gtk
+# ── Deprecate / replace old PHP-based pptpconfig ──────────────────
 # The old pptpconfig package (PHP-GTK version) is superseded by our Python port.
-Obsoletes:      pptpconfig < 99999
+# Its dependency on php4-pcntl-gtk (no longer available) will be auto-cleaned
+# by dnf once pptpconfig-20060821 is removed via the Obsoletes: above.
+# We do NOT obsolete php4-pcntl-gtk here — doing so confuses dnf's resolver
+# because it tries to remove the dependency before removing the package that needs it.
+Obsoletes:      pptpconfig < 20270101
+Conflicts:      pptpconfig < 20270101
+Obsoletes:      php4-pcntl-gtk < 2.0
+Obsoletes:      php4-pcntl < 5.0
+Provides:       pptpconfig = %{version}-%{release}
+# Prevent side-by-side installation with rpm -ivh.
 
 %description
 Graphical user interface for PPTP Client configuration and management,

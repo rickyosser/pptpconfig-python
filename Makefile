@@ -15,7 +15,7 @@
 
 PYTHON        = python3
 VERSION       = 0.9.0
-RELEASE       = 1
+RELEASE       = 6
 PACKAGE       = pptpconfig-python
 
 sbindir       = /usr/bin
